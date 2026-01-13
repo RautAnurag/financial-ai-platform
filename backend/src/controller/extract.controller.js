@@ -5,30 +5,26 @@ import { extractPdfText, extractDocText, extractExcelText, extractUrlText } from
 
 async function extractFile(req, res) {
   try {
+    const { sessionId } = req.params;
+
     if (!req.file) {
       return res.status(400).json({ message: "File is required" });
     }
 
     const { path, mimetype, originalname } = req.file;
 
-
     let extractedText = "";
     let sourceType = "";
 
-    // PDF
     if (mimetype === "application/pdf") {
       extractedText = await extractPdfText(path);
       sourceType = "PDF";
     } 
-    else if (
-      mimetype === "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
-    ) {
+    else if (mimetype.includes("wordprocessingml")) {
       extractedText = await extractDocText(path);
       sourceType = "DOCX";
     } 
-    else if (
-      mimetype === "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
-    ) {
+    else if (mimetype.includes("spreadsheetml")) {
       extractedText = extractExcelText(path);
       sourceType = "XLSX";
     } 
@@ -38,13 +34,13 @@ async function extractFile(req, res) {
 
     const savedData = await extractModel.create({
       userId: req.user._id,
+      researchSessionId: sessionId,   // ✅ IMPORTANT
       sourceType,
       sourceName: originalname,
       sourceValue: path,
       extractedText
     });
 
-    // optional cleanup
     if (fs.existsSync(path)) fs.unlinkSync(path);
 
     res.status(201).json({
@@ -57,9 +53,9 @@ async function extractFile(req, res) {
   }
 }
 
-
 async function extractUrl(req, res) {
   try {
+    const { sessionId } = req.params;
     const { url } = req.body;
 
     if (!url) {
@@ -70,6 +66,7 @@ async function extractUrl(req, res) {
 
     const savedData = await extractModel.create({
       userId: req.user._id,
+      researchSessionId: sessionId,
       sourceType: "URL",
       sourceName: url,
       sourceValue: url,
@@ -86,11 +83,13 @@ async function extractUrl(req, res) {
   }
 }
 
-
 async function extractList(req, res) {
   try {
+    const { sessionId } = req.params;
+
     const data = await extractModel.find({
-      userId: req.user._id
+      userId: req.user._id,
+      researchSessionId: sessionId
     }).sort({ createdAt: -1 });
 
     res.status(200).json(data);
@@ -99,6 +98,7 @@ async function extractList(req, res) {
     res.status(500).json({ error: error.message });
   }
 }
+
 
 export default {
   extractFile,

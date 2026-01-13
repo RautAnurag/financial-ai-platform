@@ -5,7 +5,9 @@ import cookieParser from "cookie-parser";
 
 /* Routes */
 import authRoutes from './routes/auth.routes.js';
-import extractRoutes from './routes/extract.routes.js'
+import researchSessionRoutes from './routes/researchSession.routes.js';
+import extractRoutes from './routes/extract.routes.js';
+
 
 
 const app = express();
@@ -18,7 +20,8 @@ app.use(express.urlencoded({ extended: true }));
 
 /* Using Routes */
 app.use('/api/v1/auth', authRoutes);
-app.use('/api/v1/extract', extractRoutes)
+app.use('/api/v1/sessions', researchSessionRoutes)
+app.use('/api/v1/sessions', extractRoutes)
 
 
 
